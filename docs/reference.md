@@ -244,6 +244,24 @@ docker compose -f docker-compose.intersect.yml --profile intersect --profile ada
 RabbitMQ management is then on `http://localhost:15672` and the MinIO console on
 `http://localhost:9001`.
 
+### Histograms computed elsewhere, over ZeroMQ
+
+When another process has already computed the histogram, for example the FPGA host in
+host-to-fpga-to-host, the analyzer can relay it instead of reading ADARA. The producer publishes
+each histogram on a ZeroMQ PUB socket as one message, the JSON of a `HistogramEventPayload`
+(`src/live_stream_analysis/intersect/data_models.py`), and the analyzer re-emits every one as the
+`histogram_updated` event. Messages that do not validate against the model are logged and skipped.
+
+```bash
+pip install -e ".[zmq]"     # or: uv sync --extra zmq
+live_stream_analysis analyze --zmq-histogram-stream tcp://localhost:5556 \
+    --enable-intersect --intersect-config configs/intersect.example.yaml
+```
+
+Without `--enable-intersect` the received histograms are only logged, which is a quick way to check
+the producer. No corrections, statistics or `run_completed` event are computed on this path: the
+payload is published as received.
+
 ## Docker
 
 Mount the directory with your data and CSVs, and serve the browser plot on a published port:
