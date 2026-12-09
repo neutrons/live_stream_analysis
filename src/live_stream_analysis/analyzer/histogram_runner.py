@@ -690,9 +690,24 @@ def _run_histogram_mode(reader, args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_zmq_histogram_relay(args: argparse.Namespace) -> int:
+    """Relay histograms computed elsewhere (e.g. on the FPGA host) instead of reading ADARA."""
+    try:
+        # Imported here so the rest of the analyzer works without the optional pyzmq dependency.
+        from ..intersect import zmq_subscriber
+    except ModuleNotFoundError as exc:
+        if exc.name != "zmq":
+            raise
+        print("--zmq-histogram-stream requires pyzmq: install live_stream_analysis[zmq]", file=sys.stderr)
+        return 1
+    return zmq_subscriber.run_zmq_histogram_relay(args)
+
+
 def run_from_namespace(args: argparse.Namespace) -> int:
     """Execute the analyze command from a parsed argument namespace."""
     _configure_logging(args)
+    if getattr(args, "zmq_histogram_stream", None) is not None:
+        return _run_zmq_histogram_relay(args)
     try:
         LOGGER.info("Creating data reader")
         reader = build_reader(args)

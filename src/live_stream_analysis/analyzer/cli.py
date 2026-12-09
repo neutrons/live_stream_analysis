@@ -36,7 +36,7 @@ def add_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParse
         help="Read and analyze ADARA packet streams.",
         description=(
             "Analyze an ADARA or NeXus data source.  "
-            "Exactly one of --adara-file, --nexus-file, or --adara-stream must be provided."
+            "Exactly one of --adara-file, --nexus-file, --adara-stream, or --zmq-histogram-stream must be provided."
         ),
     )
     parser.set_defaults(_cmd="analyze")
@@ -59,6 +59,15 @@ def add_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParse
         nargs=2,
         metavar=("HOSTNAME", "PORT"),
         help="Hostname and port of a live ADARA stream (e.g. bl10-daq1 31415).",
+    )
+    source.add_argument(
+        "--zmq-histogram-stream",
+        metavar="ENDPOINT",
+        help=(
+            "ZeroMQ PUB endpoint publishing already-computed histograms as HistogramEventPayload JSON "
+            "(e.g. tcp://localhost:5556), such as the FPGA host. Each one is relayed as the INTERSECT "
+            "histogram_updated event; no ADARA events are read. Requires the 'zmq' extra."
+        ),
     )
     parser.add_argument(
         "--nexus-replay-order",

@@ -20,6 +20,8 @@ dependencies = [
 
 [project.optional-dependencies]
 docs = ["sphinx", "sphinx_rtd_theme", "myst-parser"]
+# Receive histograms from a remote ZeroMQ publisher (e.g. the FPGA host) instead of reading ADARA.
+zmq = ["pyzmq>=26"]
 
 [project.scripts]
 live-stream-analysis-cli = "live_stream_analysis.main:main"
@@ -46,7 +48,7 @@ artifacts = [
 packages = ["src/live_stream_analysis"]
 
 [dependency-groups]
-test = ["pytest", "pytest-cov", "pytest-repeat", "pytest-xdist"]
+test = ["pytest", "pytest-cov", "pytest-repeat", "pytest-xdist", "pyzmq>=26"]
 dev = ["pip-audit", "pre-commit", "ruff"]
 docs = ["myst-parser", "sphinx", "sphinx_rtd_theme"]
 package = ["build", "twine"]
