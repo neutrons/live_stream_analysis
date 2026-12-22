@@ -12,7 +12,7 @@ from intersect_sdk import (
     IntersectServiceConfig,
 )
 
-from .data_models import IntersectConfig
+from .data_models import CAPABILITY_NAME, IntersectConfig
 
 
 def load_intersect_config(path: str | Path) -> IntersectConfig:
@@ -47,7 +47,8 @@ def build_service_config(config: IntersectConfig) -> IntersectServiceConfig:
         hierarchy=HierarchyConfig(
             organization=hierarchy.get("organization", "ornl"),
             facility=hierarchy.get("facility", "neutrons"),
-            system=hierarchy.get("system", "nomad"),
+            # Set this to the instrument (nomad, powgen, ...); the default names none.
+            system=hierarchy.get("system", "livestream"),
             subsystem=hierarchy.get("subsystem"),
             service=hierarchy.get("service", _normalize_hierarchy_name(config.service_name)),
         ),
@@ -76,7 +77,7 @@ def build_service_config(config: IntersectConfig) -> IntersectServiceConfig:
     )
 
 
-def build_client_config(config: IntersectConfig, capability_name: str = "nomadanalysis") -> IntersectClientConfig:
+def build_client_config(config: IntersectConfig, capability_name: str = CAPABILITY_NAME) -> IntersectClientConfig:
     service_config = build_service_config(config)
     hierarchy = service_config.hierarchy.hierarchy_string(".")
     return IntersectClientConfig(

@@ -51,6 +51,7 @@ def test_infer_run_metadata_extracts_ipts_and_run_number_from_adara_path():
     args = Namespace(
         adara_file="/SNS/NOM/IPTS-12345/shared/run-243451/sample.adara",
         nexus_file=None,
+        instrument="nomad",
     )
 
     metadata = infer_run_metadata(args)

@@ -1003,7 +1003,7 @@ class TestAdaraFileCLI:
             "\n".join(
                 [
                     "service:",
-                    "  name: nomadanalysis",
+                    "  name: live-stream-analysis",
                     "  publish_interval_seconds: 1",
                     "events:",
                     "  histogram: histogram.updated",
@@ -1182,7 +1182,7 @@ class TestAdaraFileCLI:
             "\n".join(
                 [
                     "service:",
-                    "  name: nomadanalysis",
+                    "  name: live-stream-analysis",
                     "  publish_interval_seconds: 1",
                     "events:",
                     "  histogram: histogram.updated",

@@ -35,7 +35,7 @@ def test_set_correction_dispatches_through_intersect_service_operation_map(kind)
     capability = LiveStreamAnalysisCapability(runtime_state=runtime_state)
     service = IntersectService([capability], build_service_config(_config()))
 
-    operation = f"nomadanalysis.set_{kind}"
+    operation = f"livestreamanalysis.set_{kind}"
     operation_meta = service._function_map[operation]  # noqa: SLF001
     response_bytes = service._call_user_function(  # noqa: SLF001
         capability,

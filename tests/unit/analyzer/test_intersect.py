@@ -159,7 +159,7 @@ def test_generated_intersect_schema_includes_live_update_endpoints_and_models():
         ),
     )
 
-    capability_schema = schema["capabilities"]["nomadanalysis"]
+    capability_schema = schema["capabilities"]["livestreamanalysis"]
     endpoints = capability_schema["endpoints"]
 
     for endpoint_name in ["set_background", "set_normalization", "set_pixel_geometry_conversion"]:
