@@ -66,8 +66,14 @@ jobs:
       - name: Run integration tests
         run: uv run pytest tests/integration
 
+      # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): Pillow ImageMath integer division/modulo crash,
+      # no fixed release yet (affects <= 13.0.0). Pillow only comes in through matplotlib and
+      # neither it nor this package uses PIL.ImageMath. Drop the ignore once Pillow ships a fix.
       - name: Dependency check
-        run: uv run pip-audit --local -s osv --ignore-vuln CVE-2026-3219
+        run: >-
+          uv run pip-audit --local -s osv
+          --ignore-vuln CVE-2026-3219
+          --ignore-vuln CVE-2026-137940
 
       - name: Upload coverage to codecov
         uses: codecov/codecov-action@v7
