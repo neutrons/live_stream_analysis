@@ -1,8 +1,18 @@
 from __future__ import annotations
 
 import argparse
+import re
 
 from .nexus import DEFAULT_NEXUS_PULSES_PER_CHUNK, NEXUS_REPLAY_ORDERS
+
+_INSTRUMENT_NAME = re.compile(r"[A-Za-z0-9_-]{1,32}")
+
+
+def _instrument_name(value: str) -> str:
+    """An instrument name for events and the dashboard title, e.g. nomad or powgen."""
+    if not _INSTRUMENT_NAME.fullmatch(value):
+        raise argparse.ArgumentTypeError("must be 1-32 letters, digits, '-' or '_' (e.g. nomad, powgen)")
+    return value
 
 
 def _positive_int(text: str) -> int:
@@ -100,6 +110,16 @@ def add_parser(subparsers: argparse._SubParsersAction) -> argparse.ArgumentParse
         help="Maximum ADARA live stream reconnect attempts after disconnect; use -1 for unlimited (default: -1).",
     )
 
+    parser.add_argument(
+        "--instrument",
+        type=_instrument_name,
+        default=None,
+        metavar="NAME",
+        help=(
+            "Instrument this analyzer watches (e.g. nomad, powgen). Named in run_completed events "
+            "and the dashboard title; nothing assumes a particular instrument when unset."
+        ),
+    )
     parser.add_argument(
         "--enable-intersect",
         action="store_true",

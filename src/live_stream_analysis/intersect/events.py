@@ -30,13 +30,15 @@ def infer_run_metadata(args) -> RunMetadata:
         source = args.nexus_file[0]
     run_number = _extract_run_number(source) if source is not None else None
     ipts = _extract_ipts(source) if source is not None else None
-    return RunMetadata(instrument="nomad", ipts=ipts, run_number=run_number)
+    return RunMetadata(instrument=getattr(args, "instrument", None), ipts=ipts, run_number=run_number)
 
 
 def _extract_run_number(source: str | None) -> int | None:
     if not source:
         return None
-    match = re.search(r"run[-_](\d+)|NOM[_-](\d+)", source)
+    # "run-243451" in a path, or an SNS file prefix such as NOM_243708 or PG3_51234 (but not
+    # the IPTS-12345 proposal directory, which _extract_ipts reads).
+    match = re.search(r"run[-_](\d+)|(?<![A-Za-z0-9])(?!IPTS[-_])[A-Z][A-Z0-9]*[_-](\d+)", source)
     if match is None:
         return None
     for group in match.groups():

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import logging
 import math
@@ -291,16 +292,17 @@ class BrowserHistogramPlotter:
         *,
         correction_handler: CorrectionHandler | None = None,
         correction_sources: dict[str, str | None] | None = None,
+        instrument: str | None = None,
     ):
         """Serve the dashboard, accepting correction CSV uploads when ``correction_handler`` is given.
 
         The handler receives the kind, the uploaded CSV text and its file name, installs it or
         raises ValueError, and returns a one-line summary. ``correction_sources`` names the
-        background and normalization the run started with.
+        background and normalization the run started with. ``instrument`` titles the page.
         """
         q_values = bin_centre_q_values(q_min, q_bin_size, histogram_bins)
         self._state = _BrowserPlotState(q_values, correction_sources, uploads_enabled=correction_handler is not None)
-        self._server = _BrowserPlotServer((host, port), self._state, _browser_plot_html(), correction_handler)
+        self._server = _BrowserPlotServer((host, port), self._state, _browser_plot_html(instrument), correction_handler)
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
         self._thread.start()
         self.url = f"http://{host}:{self._server.server_port}/"
@@ -596,6 +598,7 @@ def create_live_histogram_plotter(
             not args.live_plot_no_open_browser,
             correction_handler=correction_handler,
             correction_sources=correction_sources,
+            instrument=getattr(args, "instrument", None),
         )
 
     backend = matplotlib.get_backend().lower()
@@ -651,13 +654,23 @@ def maybe_update_live_plot(
     plotter.update(intensity, error, compute_relative_uncertainty(intensity, error), statistics)
 
 
-def _browser_plot_html() -> str:
-    return """<!doctype html>
+def _browser_plot_html(instrument: str | None = None) -> str:
+    """The dashboard page, titled for ``instrument`` (e.g. "powgen") when given.
+
+    Every request the page makes uses a relative URL, so it also works when a reverse proxy
+    serves it under a path prefix such as /powgen/ (with the prefix stripped upstream).
+    """
+    title = f"{instrument.upper()} Live Histogram" if instrument else "Live Histogram"
+    crumb = f'<a href="#">{html.escape(instrument.lower())}</a> &#8250; ' if instrument else ""
+    return _BROWSER_PLOT_HTML.replace("__PAGE_TITLE__", html.escape(title)).replace("__INSTRUMENT_CRUMB__", crumb)
+
+
+_BROWSER_PLOT_HTML = """<!doctype html>
 <html lang=\"en\">
 <head>
     <meta charset=\"utf-8\">
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
-    <title>Live Histogram</title>
+    <title>__PAGE_TITLE__</title>
     <script src=\"https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js\"></script>
     <script src=\"https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js\"></script>
     <style>
@@ -1029,13 +1042,13 @@ def _browser_plot_html() -> str:
             </div>
             <div>Live reduction monitor</div>
         </div>
-        <h1 class=\"banner-title\">NOM Live Histogram</h1>
-        <p class=\"banner-subtitle\">A browser-based monitoring view styled after the NOM run report, with live I(Q) and relative uncertainty updates from the analyzer.</p>
+        <h1 class=\"banner-title\">__PAGE_TITLE__</h1>
+        <p class=\"banner-subtitle\">A browser-based monitoring view styled after the SNS run reports, with live I(Q) and relative uncertainty updates from the analyzer.</p>
     </header>
 
     <div class=\"breadcrumbs\">
         <div>
-            <a href=\"#\">home</a> &#8250; <a href=\"#\">nom</a> &#8250; <a href=\"#\">live monitor</a> &#8250; histogram
+            <a href=\"#\">home</a> &#8250; __INSTRUMENT_CRUMB__<a href=\"#\">live monitor</a> &#8250; histogram
         </div>
         <div>status: <strong id=\"status\" class=\"status-live\">Waiting for data...</strong></div>
     </div>
@@ -1844,7 +1857,7 @@ def _browser_plot_html() -> str:
                 return;
             }
             try {
-                const response = await fetch(`/statistics-map?axis=${statisticsXAxis}`, { cache: 'no-store' });
+                const response = await fetch(`statistics-map?axis=${statisticsXAxis}`, { cache: 'no-store' });
                 latestMap = await response.json();
             } catch (error) {
                 return;
@@ -1983,7 +1996,7 @@ def _browser_plot_html() -> str:
             }
             showCorrectionFeedback(kind, `Uploading ${file.name}...`, true);
             try {
-                const response = await fetch(`/${kind}?name=${encodeURIComponent(file.name)}`, {
+                const response = await fetch(`${kind}?name=${encodeURIComponent(file.name)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/csv' },
                     body: await file.text(),
@@ -2028,7 +2041,7 @@ def _browser_plot_html() -> str:
             if (interactionDepth > 0) {
                 return;
             }
-            const response = await fetch('/state', { cache: 'no-store' });
+            const response = await fetch('state', { cache: 'no-store' });
             const payload = await response.json();
             const status = payload.status;
             latestPayload = payload;

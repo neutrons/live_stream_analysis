@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-"""Probe NOMAD ADARA live-stream endpoints and optionally read sample packets.
+"""Probe SNS instruments' ADARA live-stream endpoints and optionally read sample packets.
 
-This script helps identify a working hostname/port pair for NOMAD live data,
+This script helps identify a working hostname/port pair for an instrument's live data,
 then shows the exact package CLI command to run with --adara-stream.
 """
 
@@ -14,11 +14,12 @@ import threading
 import time
 from dataclasses import dataclass
 
+# Known instrument DAQ hosts: NOMAD (BL-1B) and POWGEN (BL-11A). Pass --hosts for others.
 DEFAULT_HOSTS = [
     "bl1b-daq1.sns.gov",
     "bl1b-daq0.sns.gov",
-    "bl1b-daq1",
-    "bl1b-daq0",
+    "bl11a-daq1.sns.gov",
+    "bl11a-daq0.sns.gov",
 ]
 DEFAULT_PORTS = [31415, 31416]
 
@@ -39,15 +40,14 @@ class ProbeResult:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Probe NOMAD ADARA stream endpoints and optionally read the first packet "
-            "using readadara.AdaraLiveStreamReader."
+            "Probe ADARA stream endpoints and optionally read the first packet using readadara.AdaraLiveStreamReader."
         )
     )
     parser.add_argument(
         "--hosts",
         nargs="+",
         default=DEFAULT_HOSTS,
-        help="Hostnames to test (default includes common NOMAD DAQ names).",
+        help="Hostnames to test (default: the NOMAD and POWGEN DAQ hosts).",
     )
     parser.add_argument(
         "--ports",
@@ -185,7 +185,7 @@ def probe_endpoint(
 def main() -> int:
     args = parse_args()
 
-    print("Probing NOMAD ADARA endpoints...")
+    print("Probing ADARA endpoints...")
     print()
 
     results: list[ProbeResult] = []
@@ -228,7 +228,7 @@ def main() -> int:
 
     print("No working endpoint found from provided candidates.")
     print("If DNS fails for all names, run from SNS network/VPN or use fully-qualified hostnames.")
-    print("Mantid default for NOMAD is typically bl1b-daq1.sns.gov:31415.")
+    print("Live streams: NOMAD bl1b-daq1.sns.gov:31415, POWGEN bl11a-daq1.sns.gov:31415.")
     return 1
 
 

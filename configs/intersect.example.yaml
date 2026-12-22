@@ -5,7 +5,7 @@ service:
 hierarchy:
   organization: ornl
   facility: neutrons
-  system: nomad
+  system: nomad  # the instrument this analyzer watches (nomad, powgen, ...); defaults to livestream
   subsystem: analysis
   service: livestreamanalysis
 

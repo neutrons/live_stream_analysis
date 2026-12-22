@@ -82,7 +82,7 @@ the geometry embedded in each NeXus file, without a calibration.
 
 | Source | Option | Notes |
 | --- | --- | --- |
-| Live ADARA stream | `--adara-stream HOST PORT` | NOMAD's SMS is `bl1b-daq1.sns.gov 31415` (SNS network or VPN). Reconnects after a drop, every `--adara-stream-reconnect-delay` seconds, up to `--adara-stream-max-reconnects` times (-1 for unlimited). |
+| Live ADARA stream | `--adara-stream HOST PORT` | Each instrument's SMS, from the SNS network or VPN: NOMAD `bl1b-daq1.sns.gov 31415`, POWGEN `bl11a-daq1.sns.gov 31415`. Pass `--instrument` to name it. Reconnects after a drop, every `--adara-stream-reconnect-delay` seconds, up to `--adara-stream-max-reconnects` times (-1 for unlimited). |
 | Recorded ADARA file | `--adara-file FILE` | One file of a run. `scripts/live_comparison/adara_replay_server.py` replays several files as a stream. |
 | Event NeXus file | `--nexus-file FILE` | Repeat to combine runs; they are replayed one after another. |
 
@@ -226,6 +226,19 @@ with `q`, `intensity` and `error`, and a `run_completed` event with `instrument`
 available and `run_number`. Settings, including the publish interval (default 5 s), are in
 `configs/intersect.example.yaml`.
 
+Nothing assumes a particular instrument. Run one analyzer per instrument and tell each which one
+it watches:
+
+- `analyze --instrument nomad` (or `powgen`, ...) fills `run_completed`'s `instrument` and titles
+  the dashboard. Without it, the event leaves `instrument` out and the page is "Live Histogram".
+- `hierarchy.system` in the INTERSECT config should be the same instrument name. It defaults to
+  `livestream`, so analyzers that leave it out share one hierarchy.
+- The capability is `livestreamanalysis` for every instrument (it was `nomadanalysis`, so clients
+  subscribed to that name must change); the hierarchy tells the instances apart.
+
+The dashboard's own requests use relative URLs, so a reverse proxy can serve each analyzer under
+a path prefix such as `/nomad/` or `/powgen/`, stripping the prefix before forwarding.
+
 ```bash
 live_stream_analysis analyze --adara-stream bl1b-daq1.sns.gov 31415 \
     --histogram-pixel-geometry-csv pixel_geometry_calibrated.csv --tof-tick-us 0.1 \
@@ -277,7 +290,7 @@ docker run --rm -p 8000:8000 -v "$PWD":/work -w /work live-stream-analysis \
 ```
 
 `docker-compose.yml` has three profiles, none started by a bare `docker compose up`: `adara-file`
-(port 8000), `nexus` (8001) and `adara-stream` (8002, NOMAD's live SMS).
+(port 8000), `nexus` (8001) and `adara-stream` (8002, NOMAD's live SMS as the example).
 
 ## Plotting CSVs
 

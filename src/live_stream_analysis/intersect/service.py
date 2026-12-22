@@ -18,6 +18,7 @@ from ..correction_totals import CorrectionTotals
 from ..statistics import RunStatistics
 from .config import build_service_config
 from .data_models import (
+    CAPABILITY_NAME,
     CsvTextRequest,
     HistogramEventPayload,
     IntersectConfig,
@@ -118,7 +119,7 @@ def _load_pixel_q_conversion_from_csv_text(csv_text: str) -> Any:
 
 
 class LiveStreamAnalysisCapability(IntersectBaseCapabilityImplementation):
-    intersect_sdk_capability_name = "nomadanalysis"
+    intersect_sdk_capability_name = CAPABILITY_NAME
     intersect_sdk_events: ClassVar[dict[str, IntersectEventDefinition]] = {
         "histogram_updated": IntersectEventDefinition(event_type=HistogramEventPayload),
         "run_completed": IntersectEventDefinition(event_type=RunCompleteEventPayload),

@@ -17,15 +17,20 @@ class HistogramEventPayload(BaseModel):
 class RunCompleteEventPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    instrument: str
+    instrument: str | None = None
     ipts: int | None = None
     run_number: int | None = None
+
+
+# INTERSECT capability name shared by every instrument's analyzer; instances are told apart by
+# their hierarchy system (e.g. ornl.neutrons.nomad.… vs ornl.neutrons.powgen.…).
+CAPABILITY_NAME = "livestreamanalysis"
 
 
 class RunMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    instrument: str = "nomad"
+    instrument: str | None = None
     ipts: int | None = None
     run_number: int | None = None
 

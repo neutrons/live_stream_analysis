@@ -7,14 +7,14 @@ from live_stream_analysis.intersect import client
 
 def test_print_event_callback_writes_json_payload(capsys):
     result = client._print_event_callback(
-        "ornl.neutrons.nomad.analysis.livestreamanalysis", "nomadanalysis", "histogram_updated", {"q": [1.0]}
+        "ornl.neutrons.nomad.analysis.livestreamanalysis", "livestreamanalysis", "histogram_updated", {"q": [1.0]}
     )
 
     captured = capsys.readouterr()
     assert result is None
     assert json.loads(captured.out) == {
         "source": "ornl.neutrons.nomad.analysis.livestreamanalysis",
-        "capability": "nomadanalysis",
+        "capability": "livestreamanalysis",
         "event": "histogram_updated",
         "payload": {"q": [1.0]},
     }

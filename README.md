@@ -5,8 +5,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-green)](https://opensource.org/licenses/BSD-3-Clause)
 
-Live reduction of neutron diffraction data from [NOMAD](https://neutrons.ornl.gov/nomad) at the
-Spallation Neutron Source: turn events into a corrected I(Q) while the run is still counting, and
+Live reduction of neutron diffraction data from Spallation Neutron Source instruments such as
+[NOMAD](https://neutrons.ornl.gov/nomad) and [POWGEN](https://neutrons.ornl.gov/powgen): turn events into a corrected I(Q) while the run is still counting, and
 track how fast its uncertainty falls.
 
 ![The live dashboard for diamond run 244114: corrected I(Q), relative uncertainty per Q bin, and the error decay against proton charge](docs/images/live-plot-dashboard.png)
@@ -80,8 +80,9 @@ live_stream_analysis analyze \
 
 To analyze the same run from ADARA instead, swap the source and the TOF unit, since ADARA times
 are in 100 ns ticks: `--adara-file tests/data/tutorial/m00000001-f00000001-run-244114.adara
---tof-tick-us 0.1`. For a live stream, use `--adara-stream HOST PORT`; NOMAD's is
-`bl1b-daq1.sns.gov 31415`, from the SNS network.
+--tof-tick-us 0.1`. For a live stream, use `--adara-stream HOST PORT` (NOMAD: `bl1b-daq1.sns.gov 31415`,
+POWGEN: `bl11a-daq1.sns.gov 31415`, from the SNS network) and name the instrument with
+`--instrument nomad` or `--instrument powgen`.
 
 These run as they are from a fresh clone, on the tutorial dataset in
 [`tests/data/tutorial/`](https://github.com/neutrons/live_stream_analysis/blob/main/tests/data/tutorial/README.md):

@@ -120,6 +120,8 @@ services:
       - --adara-stream
       - bl1b-daq1.sns.gov
       - "31415"
+      - --instrument
+      - nomad
       - --histogram-pixel-geometry-csv
       - pixel_geometry.csv
       - --histogram-q-bin-size
